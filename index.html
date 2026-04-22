@@ -154,38 +154,6 @@ body.dark #nav { background:rgba(19,21,31,.94); }
   .nav-toggle { display:flex; }
 }
 
-/* ── GLOBAL SEARCH ───────────────────────────────────────── */
-#gs-wrap {
-  position:fixed; top:var(--nav-h); left:0; right:0; z-index:190;
-  background:var(--bg-card); border-bottom:1px solid var(--border);
-  padding:0 24px; max-height:0; overflow:hidden;
-  transition:max-height .3s ease, padding .3s ease;
-  box-shadow:var(--shadow-m);
-}
-#gs-wrap.open { max-height:420px; padding:16px 24px; }
-.gs-inner { max-width:800px; margin:0 auto; }
-.gs-bar {
-  display:flex; align-items:center; gap:10px;
-  background:var(--bg); border:2px solid var(--border-md);
-  border-radius:50px; padding:10px 20px; margin-bottom:12px;
-}
-.gs-bar:focus-within { border-color:var(--accent); }
-.gs-bar input { flex:1; border:none; outline:none; font-size:.95rem; font-family:var(--font-b); background:transparent; color:var(--ink); }
-.gs-bar button { background:none; border:none; cursor:pointer; font-size:1rem; color:var(--ink-muted); }
-#gs-results { list-style:none; }
-.gs-item {
-  padding:10px 14px; border-radius:var(--r); cursor:pointer;
-  font-size:.85rem; display:flex; align-items:center; gap:10px;
-  transition:background .12s;
-}
-.gs-item:hover { background:rgba(224,92,42,.08); }
-.gs-type {
-  font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  padding:2px 8px; border-radius:50px; background:rgba(224,92,42,.1); color:var(--accent);
-  white-space:nowrap;
-}
-#gs-empty { font-size:.85rem; color:var(--ink-muted); padding:8px 14px; display:none; }
-
 /* ── BUTTONS ─────────────────────────────────────────────── */
 .btn {
   display:inline-flex; align-items:center; gap:7px;
@@ -660,6 +628,156 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
 }
 .footer-copy { font-size:.76rem; }
 
+/* ── ASISTENTE DE PROMPTS ────────────────────────────────── */
+.asistente-wrap {
+  max-width:860px; margin:0 auto;
+}
+/* Progress stepper */
+.ast-stepper {
+  display:flex; align-items:center; gap:0;
+  margin-bottom:40px; overflow-x:auto; padding-bottom:4px;
+}
+.ast-step {
+  display:flex; align-items:center; flex-shrink:0;
+}
+.ast-step-dot {
+  width:36px; height:36px; border-radius:50%;
+  border:2px solid var(--border-md); background:var(--bg-card);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.78rem; font-weight:700; color:var(--ink-muted);
+  transition:all .3s; flex-shrink:0; cursor:default;
+}
+.ast-step.done .ast-step-dot  { background:var(--accent-green); border-color:var(--accent-green); color:#fff; }
+.ast-step.active .ast-step-dot{ background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 0 0 4px rgba(224,92,42,.18); }
+.ast-step-label {
+  font-size:.7rem; font-weight:600; color:var(--ink-muted);
+  margin-top:5px; text-align:center; max-width:72px;
+  line-height:1.3;
+}
+.ast-step-wrap { display:flex; flex-direction:column; align-items:center; }
+.ast-step-line { flex:1; height:2px; background:var(--border); min-width:20px; max-width:48px; margin:0 4px; margin-bottom:20px; transition:background .3s; }
+.ast-step-line.done { background:var(--accent-green); }
+
+/* Step panel */
+.ast-panel {
+  display:none; animation:fadeUp .3s ease;
+}
+.ast-panel.active { display:block; }
+.ast-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-l); overflow:hidden; box-shadow:var(--shadow-m);
+}
+.ast-card-head {
+  padding:22px 28px 18px;
+  background:linear-gradient(135deg,var(--ink) 0%,#1e2235 100%);
+  display:flex; align-items:flex-start; gap:14px;
+}
+.ast-step-emoji { font-size:1.8rem; flex-shrink:0; margin-top:2px; }
+.ast-card-head h3 { color:#f0ece3; font-style:normal; font-size:1.2rem; margin-bottom:4px; }
+.ast-card-head p  { color:#9aa0b0; font-size:.85rem; max-width:none; line-height:1.55; }
+.ast-card-body { padding:24px 28px; }
+
+/* Form elements inside asistente */
+.ast-field { margin-bottom:20px; }
+.ast-label {
+  display:block; font-size:.75rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.06em;
+  color:var(--ink-muted); margin-bottom:7px;
+}
+.ast-label span { font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink-muted); font-style:italic; }
+.ast-input, .ast-textarea, .ast-select {
+  width:100%; border:1.5px solid var(--border-md); border-radius:var(--r);
+  padding:10px 14px; font-family:var(--font-b); font-size:.88rem;
+  color:var(--ink); background:var(--bg); transition:border-color .2s;
+  line-height:1.55;
+}
+.ast-input:focus, .ast-textarea:focus, .ast-select:focus {
+  outline:none; border-color:var(--accent);
+}
+.ast-textarea { min-height:110px; resize:vertical; }
+.ast-select { cursor:pointer; }
+
+/* Checkbox/chip group */
+.ast-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.ast-chip {
+  padding:7px 14px; border-radius:50px; border:1.5px solid var(--border-md);
+  background:var(--bg-card); font-size:.8rem; font-weight:500; cursor:pointer;
+  transition:all .15s; color:var(--ink-soft); user-select:none;
+  font-family:var(--font-b);
+}
+.ast-chip:hover  { border-color:var(--accent); color:var(--accent); }
+.ast-chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.ast-chip.on-blue   { background:var(--accent-cool);   color:#fff; border-color:var(--accent-cool); }
+.ast-chip.on-green  { background:var(--accent-green);  color:#fff; border-color:var(--accent-green); }
+.ast-chip.on-purple { background:var(--accent-purple); color:#fff; border-color:var(--accent-purple); }
+
+/* Bloom matrix mini (inside asistente) */
+.ast-bloom-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px;
+  margin-top:10px;
+}
+.ast-bloom-cell {
+  border:2px solid var(--border-md); border-radius:var(--r);
+  padding:12px 14px; cursor:pointer; transition:all .18s;
+  background:var(--bg-card);
+}
+.ast-bloom-cell:hover { border-color:var(--accent); }
+.ast-bloom-cell.on { border-width:2px; background:rgba(224,92,42,.1); border-color:var(--accent); }
+.ast-bloom-cell.on h5 { color:var(--accent); }
+.ast-tarea-cell.on { background:rgba(224,92,42,.1); border-color:var(--accent); border-width:2px; }
+.ast-tarea-cell.on h5 { color:var(--accent); }
+.ast-tarea-cell.on p  { color:var(--accent-h); }
+.ast-bloom-cell h5 { font-size:.8rem; margin-bottom:3px; }
+.ast-bloom-cell p  { font-size:.72rem; color:var(--ink-muted); max-width:none; line-height:1.4; }
+.ast-bloom-cell.bc-1.on { border-color:#1e8a5e; background:rgba(30,138,94,.08); }
+.ast-bloom-cell.bc-2.on { border-color:#9a6e00; background:rgba(154,110,0,.08); }
+.ast-bloom-cell.bc-3.on { border-color:#c44e20; background:rgba(196,78,32,.08); }
+.ast-bloom-cell.bc-4.on { border-color:#2a7ae0; background:rgba(42,122,224,.08); }
+.ast-bloom-cell.bc-5.on { border-color:#6d28d9; background:rgba(109,40,217,.08); }
+.ast-bloom-cell.bc-6.on { border-color:#0f1117; background:rgba(15,17,23,.06); }
+
+/* Dim selector */
+.ast-dim-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:10px; }
+@media(max-width:560px){ .ast-dim-grid { grid-template-columns:1fr; } }
+.ast-dim-cell {
+  border:2px solid var(--border-md); border-radius:var(--r);
+  padding:10px 14px; cursor:pointer; transition:all .18s; background:var(--bg-card);
+}
+.ast-dim-cell h5 { font-size:.8rem; margin-bottom:2px; }
+.ast-dim-cell p  { font-size:.72rem; color:var(--ink-muted); max-width:none; }
+.ast-dim-cell.on { border-color:var(--accent-cool); background:rgba(42,122,224,.08); }
+
+/* Navigation */
+.ast-nav { display:flex; align-items:center; justify-content:space-between; padding:18px 28px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px; background:rgba(0,0,0,.012); }
+.ast-nav-left  { display:flex; gap:8px; }
+.ast-nav-right { display:flex; gap:8px; }
+.ast-progress-text { font-size:.78rem; color:var(--ink-muted); align-self:center; }
+
+/* Final prompt result */
+.ast-result {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--r-l); overflow:hidden; box-shadow:var(--shadow-l);
+  margin-top:28px; display:none;
+}
+.ast-result.show { display:block; animation:fadeUp .4s ease; }
+.ast-result-head {
+  padding:20px 26px;
+  background:linear-gradient(135deg,#1e2235,#0f1117);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.ast-result-head h3 { color:#f0ece3; font-style:normal; font-size:1.05rem; }
+.ast-result-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.ast-prompt-out {
+  width:100%; min-height:320px; padding:22px 26px;
+  font-family:var(--font-m); font-size:.78rem; line-height:1.8;
+  color:var(--ink-soft); background:var(--cream);
+  border:none; resize:vertical; outline:none;
+  border-bottom:1px solid var(--border);
+}
+body.dark .ast-prompt-out { background:#1c1f2c; color:#c8d0e0; }
+.ast-result-foot { padding:14px 26px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.ast-result-tip { font-size:.78rem; color:var(--ink-muted); }
+
 /* ── MISC ────────────────────────────────────────────────── */
 .two-col { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
 @media(max-width:680px){ .two-col { grid-template-columns:1fr; } }
@@ -695,7 +813,7 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
 
 /* ── PRINT ───────────────────────────────────────────────── */
 @media print {
-  #nav,#scroll-progress,#back-to-top,#dark-toggle,#gs-wrap,
+  #nav,#scroll-progress,#back-to-top,#dark-toggle,
   .nav-actions,.hero-btns,.filter-wrap,.tc-foot,.pc-actions,.bp-foot,
   .flujo-head .chevron { display:none !important; }
   body { background:#fff; color:#000; font-size:11pt; }
@@ -716,19 +834,6 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
 
 <!-- ── SAVED PANEL ── -->
 
-<!-- ── GLOBAL SEARCH ── -->
-<div id="gs-wrap" role="search">
-  <div class="gs-inner">
-    <div class="gs-bar">
-      <span style="font-size:1rem;color:var(--ink-muted)">🔍</span>
-      <input type="search" id="gs-input" placeholder="Buscar herramientas, prompts, ejemplos, flujos…" oninput="globalSearch()" autocomplete="off" aria-label="Búsqueda global en toda la guía">
-      <button onclick="closeGS()" aria-label="Cerrar búsqueda">✕</button>
-    </div>
-    <ul id="gs-results" role="list" aria-live="polite"></ul>
-    <div id="gs-empty">Sin resultados. Prueba otro término.</div>
-  </div>
-</div>
-
 <!-- ── NAV ── -->
 <nav id="nav">
   <div class="nav-inner">
@@ -743,11 +848,10 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
       <a href="#ejemplos">Ejemplos</a>
       <a href="#itinerario">Itinerario</a>
       <a href="#multinivel">Multinivel</a>
+      <a href="#asistente">Asistente</a>
       <a href="#buenas">Uso responsable</a>
     </div>
     <div class="nav-actions">
-      <button class="nav-icon-btn" onclick="toggleGS()" id="gs-btn" aria-expanded="false" aria-label="Abrir búsqueda global">🔍 Buscar</button>
-      </div>
       <button class="nav-toggle" id="navToggle" aria-label="Menú" aria-expanded="false">☰</button>
     </div>
   </div>
@@ -765,7 +869,7 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
       <div class="hero-btns fade-up-3">
         <a href="#herramientas" class="btn btn-primary">🛠 Herramientas</a>
         <a href="#prompts" class="btn btn-cool">🤖 Prompts IA</a>
-        <a href="#barreras" class="btn btn-outline" style="color:#f0ece3;border-color:rgba(240,236,227,.25)">📋 Detectar barreras</a>
+        <a href="#asistente" class="btn btn-outline" style="color:#f0ece3;border-color:rgba(240,236,227,.25)">🎯 Crear mi prompt</a>
         <a href="#multinivel" class="btn btn-outline" style="color:#f0ece3;border-color:rgba(240,236,227,.25)">🧠 Bloom Multinivel</a>
       </div>
       <div class="hero-stats">
@@ -1110,6 +1214,43 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
   </div>
 </section>
 
+<!-- ══════════════════ ASISTENTE DE PROMPTS ══════════════════ -->
+<section id="asistente" class="section">
+  <div class="container">
+    <div class="sec-header">
+      <div class="sec-tag">Asistente de diseño</div>
+      <h2>Crea tu prompt personalizado</h2>
+      <p>El asistente te hace las preguntas clave y genera un prompt detallado y listo para copiar en cualquier IA, ajustado a tu grupo, tu contexto y tus objetivos curriculares.</p>
+    </div>
+
+    <div class="asistente-wrap">
+
+      <!-- STEPPER -->
+      <div class="ast-stepper" id="astStepper" role="tablist" aria-label="Pasos del asistente"></div>
+
+      <!-- PANELS -->
+      <div id="astPanels"></div>
+
+      <!-- RESULTADO FINAL -->
+      <div class="ast-result" id="astResult">
+        <div class="ast-result-head">
+          <h3>🎯 Tu prompt personalizado</h3>
+          <div class="ast-result-actions">
+            <button class="btn btn-sm btn-copy" id="astCopyBtn" onclick="astCopyPrompt(this)">📋 Copiar</button>
+            <button class="btn btn-sm btn-outline" style="color:#f0ece3;border-color:rgba(240,236,227,.3)" onclick="astReset()">↺ Empezar de nuevo</button>
+          </div>
+        </div>
+        <textarea class="ast-prompt-out" id="astPromptOut" spellcheck="false" aria-label="Prompt generado editable"></textarea>
+        <div class="ast-result-foot">
+          <span class="ast-result-tip">✏️ El texto es editable. Ajusta lo que necesites antes de copiarlo.</span>
+          <button class="btn btn-sm btn-primary" onclick="astCopyPrompt(document.getElementById('astCopyBtn'))">📋 Copiar y usar en tu IA</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <!-- ══════════════════ BUENAS PRÁCTICAS ══════════════════ -->
 <section id="buenas" class="section">
   <div class="container">
@@ -1158,6 +1299,7 @@ footer { background:var(--bg-dark); color:#8a8f9e; padding:56px 0 28px; }
           <li><a href="#ejemplos">Ejemplos</a></li>
           <li><a href="#itinerario">Itinerario digital</a></li>
           <li><a href="#multinivel">Actividades multinivel</a></li>
+          <li><a href="#asistente">Asistente de prompts</a></li>
           <li><a href="#buenas">Uso responsable</a></li>
         </ul>
       </div>
@@ -3222,71 +3364,11 @@ function initChecklist() {
   updateCLCounter();
 }
 
-/* ── GLOBAL SEARCH ───────────────────────────────────────── */
-let gsOpen = false;
-
-function toggleGS() {
-  gsOpen = !gsOpen;
-  document.getElementById('gs-wrap').classList.toggle('open', gsOpen);
-  document.getElementById('gs-btn').setAttribute('aria-expanded', gsOpen);
-  if (gsOpen) setTimeout(()=>document.getElementById('gs-input').focus(), 320);
-  else clearGS();
-}
-
-function closeGS() {
-  gsOpen = false;
-  document.getElementById('gs-wrap').classList.remove('open');
-  document.getElementById('gs-btn').setAttribute('aria-expanded', 'false');
-  clearGS();
-}
-
-function clearGS() {
-  document.getElementById('gs-input').value = '';
-  document.getElementById('gs-results').innerHTML = '';
-  document.getElementById('gs-empty').style.display = 'none';
-}
-
-function globalSearch() {
-  const q = document.getElementById('gs-input').value.trim().toLowerCase();
-  const results = document.getElementById('gs-results');
-  const empty   = document.getElementById('gs-empty');
-  results.innerHTML = '';
-  if (!q || q.length < 2) { empty.style.display='none'; return; }
-
-  const hits = [];
-  TOOLS.forEach(t => {
-    if ([t.nombre,t.desc,t.materias,t.finalidad].join(' ').toLowerCase().includes(q))
-      hits.push({ type:'Herramienta', label:t.nombre, desc:t.finalidad, action:`document.getElementById('herramientas').scrollIntoView({behavior:'smooth'})` });
-  });
-  PROMPTS.forEach(p => {
-    if ([p.titulo,p.sirve,p.cuando].join(' ').toLowerCase().includes(q))
-      hits.push({ type:'Prompt', label:p.titulo, desc:p.sirve, action:`document.getElementById('prompts').scrollIntoView({behavior:'smooth'})` });
-  });
-  FLUJOS.forEach(f => {
-    if ([f.titulo,f.objetivo,f.barreras].join(' ').toLowerCase().includes(q))
-      hits.push({ type:'Flujo', label:f.titulo, desc:f.objetivo, action:`document.getElementById('flujos').scrollIntoView({behavior:'smooth'})` });
-  });
-  EJEMPLOS.forEach(e => {
-    if ([e.materia,e.barrera,e.herramienta,e.resultado].join(' ').toLowerCase().includes(q))
-      hits.push({ type:'Ejemplo', label:e.materia, desc:e.barrera, action:`document.getElementById('ejemplos').scrollIntoView({behavior:'smooth'})` });
-  });
-
-  const top = hits.slice(0,10);
-  empty.style.display = top.length===0 ? 'block' : 'none';
-  top.forEach(r => {
-    const li = document.createElement('li');
-    li.className = 'gs-item'; li.setAttribute('role','listitem');
-    li.innerHTML = `<span class="gs-type">${r.type}</span><strong>${r.label}</strong> — <span style="opacity:.7">${r.desc}</span>`;
-    li.onclick = () => { eval(r.action); closeGS(); };
-    results.appendChild(li);
-  });
-}
-
 /* ── NAV + SCROLL + DARK MODE ────────────────────────────── */
 const navEl    = document.getElementById('nav');
 const progEl   = document.getElementById('scroll-progress');
 const btopEl   = document.getElementById('back-to-top');
-const sections = ['sobre','normativa','dua','barreras','herramientas','prompts','flujos','ejemplos','itinerario','multinivel','buenas'];
+const sections = ['sobre','normativa','dua','barreras','herramientas','prompts','flujos','ejemplos','itinerario','multinivel','asistente','buenas'];
 
 window.addEventListener('scroll', () => {
   const y    = window.scrollY;
@@ -3328,7 +3410,655 @@ darkBtn.addEventListener('click', () => applyDark(!document.body.classList.conta
 
 // Google Translate
 
+/* ================================================================
+   ASISTENTE DE PROMPTS PERSONALIZADO
+   ================================================================ */
+
+const AST_STEPS = [
+  { id:'grupo',    emoji:'👥', label:'Tu grupo',       title:'Cuéntame sobre tu grupo clase', desc:'Esta información permite adaptar el vocabulario, la dificultad y el tipo de actividades al nivel real de tu alumnado.' },
+  { id:'alumnado', emoji:'🧩', label:'Diversidad',     title:'Características del alumnado', desc:'Cuanto más específico seas, más preciso será el prompt. Puedes pegar directamente texto de tu programación o DIAC.' },
+  { id:'contexto', emoji:'🌍', label:'Contexto',       title:'Contexto del entorno e intereses', desc:'Contextualizar en el entorno real del alumnado aumenta la motivación y la transferencia del aprendizaje.' },
+  { id:'curriculo',emoji:'📋', label:'Currículo',      title:'Competencias, criterios y saberes', desc:'Pega los elementos curriculares que quieres trabajar. Puedes copiarlos directamente del decreto o de tu programación.' },
+  { id:'tarea',    emoji:'🎯', label:'Tipo de tarea',  title:'¿Qué tipo de tarea quieres diseñar?', desc:'Selecciona el tipo principal de tarea. Puedes elegir más de uno si quieres combinarlos.' },
+  { id:'bloom',    emoji:'🧠', label:'Bloom',          title:'Nivel cognitivo (Taxonomía de Bloom)', desc:'Cada sesión es más efectiva cuando trabaja <strong>una sola dimensión del conocimiento</strong> aunque en distintos niveles de Bloom. Selecciona la dimensión y los niveles que quieres activar.' },
+  { id:'formato',  emoji:'✨', label:'Extras',         title:'Ajustes finales del prompt', desc:'Últimas indicaciones para afinar el resultado. Cuantos más detalles, mejor será el prompt generado.' }
+];
+
+const AST_TAREAS = [
+  // ── Planificación ──
+  { id:'sa',            cat:'plan',   emoji:'🗺',  label:'Situación de aprendizaje',       desc:'SA completa: contexto, fases, producto final y evaluación' },
+  { id:'secuencia',     cat:'plan',   emoji:'📅',  label:'Secuencia didáctica',            desc:'Planificación sesión a sesión con herramientas y evaluación' },
+  { id:'proyecto',      cat:'plan',   emoji:'🔗',  label:'Proyecto interdisciplinar',       desc:'SA que conecta varias materias en torno a un reto real' },
+  { id:'explicacion',   cat:'plan',   emoji:'📖',  label:'Explicación multinivel',         desc:'Mismo contenido adaptado a varios niveles de dificultad' },
+  { id:'secuencia_bloom',cat:'plan',  emoji:'🧠',  label:'Secuencia con progresión Bloom', desc:'Unidad que asciende por niveles cognitivos de forma planificada' },
+  // ── Evaluación ──
+  { id:'rubrica',       cat:'eval',   emoji:'📊',  label:'Rúbrica de evaluación',          desc:'Criterios de evaluación detallados y observables por niveles' },
+  { id:'formativa',     cat:'eval',   emoji:'📡',  label:'Evaluación formativa',           desc:'Exit tickets, sondeos y preguntas de comprobación en aula' },
+  { id:'coevaluacion',  cat:'eval',   emoji:'🤝',  label:'Coevaluación entre iguales',     desc:'Proceso de evaluación formativa entre el alumnado' },
+  { id:'feedback',      cat:'eval',   emoji:'💬',  label:'Retroalimentación individual',   desc:'Feedback formativo, accionable y por competencias' },
+  // ── Diversidad e inclusión ──
+  { id:'dua',           cat:'div',    emoji:'♿',  label:'Reformular con DUA 3.0',         desc:'Rediseñar actividad con los 3 principios del DUA' },
+  { id:'barreras',      cat:'div',    emoji:'🔍',  label:'Detectar barreras',              desc:'Análisis de barreras de acceso, comprensión y expresión' },
+  { id:'refuerzo',      cat:'div',    emoji:'🪜',  label:'Refuerzo y ampliación',          desc:'Actividades diferenciadas según nivel y ritmo' },
+  { id:'instrucciones', cat:'div',    emoji:'📋',  label:'Instrucciones accesibles',       desc:'Instrucciones claras en pasos, sin ambigüedades' },
+  { id:'atal',          cat:'div',    emoji:'🌐',  label:'Materiales ATAL / L2',           desc:'Para alumnado recién llegado o con castellano como L2' },
+  { id:'tdah',          cat:'div',    emoji:'⚡',  label:'Adaptación TDAH',                desc:'Materiales con pasos cortos, andamiaje y pausas activas' },
+  // ── Recursos digitales ──
+  { id:'web',           cat:'dig',    emoji:'🌐',  label:'Página web educativa (HTML/CSS/JS)', desc:'Recurso web interactivo sobre un contenido curricular' },
+  { id:'presentacion',  cat:'dig',    emoji:'🖥',  label:'Guión de presentación interactiva', desc:'Estructura para Canva, Genially o PowerPoint con interactividad' },
+  { id:'video_script',  cat:'dig',    emoji:'🎬',  label:'Guión de vídeo educativo',       desc:'Script para grabación con Loom, vídeo explicativo o tutorial' },
+  { id:'kahoot_quiz',   cat:'dig',    emoji:'🎮',  label:'Banco de preguntas para quiz',   desc:'Preguntas tipo test para Kahoot!, Wooclap o Quizlet' },
+  { id:'infografia',    cat:'dig',    emoji:'📈',  label:'Guión de infografía',            desc:'Estructura visual y contenido para Canva o Piktochart' },
+  { id:'podcast_script',cat:'dig',    emoji:'🎙',  label:'Guión de podcast educativo',     desc:'Script para que el alumnado grabe un podcast sobre el tema' },
+  // ── Creatividad y producción ──
+  { id:'debate',        cat:'crea',   emoji:'🗣',  label:'Debate argumentado',             desc:'Estructura de debate con roles, argumentos y evaluación' },
+  { id:'juego',         cat:'crea',   emoji:'🎲',  label:'Actividad de gamificación',      desc:'Escape room, trivial, misión o reto gamificado' },
+  { id:'taller',        cat:'crea',   emoji:'🛠',  label:'Taller práctico o laboratorio',  desc:'Actividad experimental, manipulativa o de creación física' },
+];
+
+const AST_BLOOM_LEVELS = [
+  { n:1, label:'Recordar',        verbs:'Enumerar, identificar, localizar, citar', cls:'bc-1' },
+  { n:2, label:'Comprender',      verbs:'Explicar, resumir, comparar, ilustrar',   cls:'bc-2' },
+  { n:3, label:'Aplicar',         verbs:'Resolver, usar, demostrar, ejecutar',     cls:'bc-3' },
+  { n:4, label:'Analizar',        verbs:'Comparar, diferenciar, justificar',       cls:'bc-4' },
+  { n:5, label:'Criticar/Evaluar',verbs:'Valorar, argumentar, defender',           cls:'bc-5' },
+  { n:6, label:'Crear',           verbs:'Diseñar, inventar, producir, formular',   cls:'bc-6' },
+];
+
+const AST_DIMS = [
+  { id:'hechos',        label:'Hechos',         desc:'Datos, eventos, ejemplos concretos, fechas' },
+  { id:'conceptos',     label:'Conceptos',      desc:'Definiciones, principios, teorías, clasificaciones' },
+  { id:'procesos',      label:'Procesos',       desc:'Pasos, secuencias, algoritmos, fases' },
+  { id:'procedimientos',label:'Procedimientos', desc:'Destrezas, técnicas, cálculos, ejecución' },
+];
+
+// State
+let astState = {
+  current: 0,
+  grupo: { curso:'', materia:'', num:'', descripcion:'' },
+  alumnado: { diversidad:'', necesidades:'', texto:'' },
+  contexto: { entorno:'', intereses:'', zona:'' },
+  curriculo: { competencias:'', criterios:'', saberes:'', objetivos:'' },
+  tarea: { tipos:[] },
+  bloom: { usarBloom:null, niveles:[], dimension:'' },
+  formato: { herramientas:'', tiempo:'', notas:'' }
+};
+
+/* ── BUILD UI ─────────────────────────────────────────────── */
+function astBuild() {
+  const stepper = document.getElementById('astStepper');
+  const panels  = document.getElementById('astPanels');
+  stepper.innerHTML = '';
+  panels.innerHTML  = '';
+
+  AST_STEPS.forEach((s, i) => {
+    // Stepper dot
+    const wrap = document.createElement('div');
+    wrap.className = 'ast-step-wrap';
+    const dot  = document.createElement('div');
+    dot.className = 'ast-step';
+    dot.innerHTML = `<div class="ast-step-dot" id="astDot${i}">${i+1}</div>`;
+    const lbl = document.createElement('div');
+    lbl.className = 'ast-step-label';
+    lbl.textContent = s.label;
+    wrap.appendChild(dot);
+    wrap.appendChild(lbl);
+    stepper.appendChild(wrap);
+    if (i < AST_STEPS.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'ast-step-line';
+      line.id = `astLine${i}`;
+      stepper.appendChild(line);
+    }
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = 'ast-panel';
+    panel.id = `astPanel${i}`;
+    panel.innerHTML = `
+      <div class="ast-card">
+        <div class="ast-card-head">
+          <div class="ast-step-emoji">${s.emoji}</div>
+          <div>
+            <h3>${s.title}</h3>
+            <p>${s.desc}</p>
+          </div>
+        </div>
+        <div class="ast-card-body" id="astBody${i}"></div>
+        <div class="ast-nav">
+          <div class="ast-nav-left">
+            ${i > 0 ? `<button class="btn btn-outline btn-sm" onclick="astGo(${i-1})">← Anterior</button>` : ''}
+          </div>
+          <span class="ast-progress-text">Paso ${i+1} de ${AST_STEPS.length}</span>
+          <div class="ast-nav-right">
+            ${i < AST_STEPS.length - 1
+              ? `<button class="btn btn-outline btn-sm" onclick="astGo(${i+1})">Omitir</button>
+                 <button class="btn btn-primary btn-sm" onclick="astNext(${i})">Siguiente →</button>`
+              : `<button class="btn btn-primary" onclick="astGenerate()">🎯 Generar mi prompt</button>`}
+          </div>
+        </div>
+      </div>`;
+    panels.appendChild(panel);
+  });
+
+  astRenderBodies();
+  astGo(0);
+}
+
+/* ── RENDER STEP BODIES ───────────────────────────────────── */
+function astRenderBodies() {
+  // Step 0: Grupo
+  document.getElementById('astBody0').innerHTML = `
+    <div class="two-col" style="gap:16px">
+      <div class="ast-field">
+        <label class="ast-label" for="astCurso">Curso y etapa</label>
+        <select class="ast-select" id="astCurso">
+          <option value="">— Selecciona —</option>
+          <optgroup label="ESO">
+            <option>1.º ESO</option><option>2.º ESO</option><option>3.º ESO</option><option>4.º ESO</option>
+          </optgroup>
+          <optgroup label="Bachillerato">
+            <option>1.º Bachillerato</option><option>2.º Bachillerato</option>
+          </optgroup>
+          <optgroup label="FP">
+            <option>Ciclo Formativo de Grado Medio</option><option>Ciclo Formativo de Grado Superior</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="ast-field">
+        <label class="ast-label" for="astMateria">Materia o área</label>
+        <input class="ast-input" id="astMateria" type="text" placeholder="Ej: Biología y Geología, Matemáticas, Inglés…">
+      </div>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astNum">Número de alumnos/as <span>— aprox.</span></label>
+      <input class="ast-input" id="astNum" type="number" min="1" max="40" placeholder="Ej: 25" style="max-width:140px">
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astGrupoDesc">Descripción general del grupo <span>— nivel académico, dinámica, puntos fuertes y débiles</span></label>
+      <textarea class="ast-textarea" id="astGrupoDesc" placeholder="Ej: Grupo de 3.º ESO con nivel académico heterogéneo. En general motivados aunque con dificultades en la expresión escrita. Buena dinámica de trabajo en equipo. Algunos alumnos presentan alta dispersión de la atención…"></textarea>
+    </div>`;
+
+  // Step 1: Alumnado
+  document.getElementById('astBody1').innerHTML = `
+    <div class="aviso mb-16"><div class="aviso-icon">🔒</div><div style="font-size:.84rem">No incluyas nombres ni datos personales identificables. Describe perfiles generales o necesidades sin identificar a personas concretas.</div></div>
+    <div class="ast-field">
+      <label class="ast-label">Necesidades específicas presentes en el grupo <span>— marca todas las que apliquen</span></label>
+      <div class="ast-chips" id="astNecesidades">
+        ${['TDAH','Dislexia','TEA','Altas capacidades','Castellano L2 (ATAL)','Dificultades lectoras','Baja visión','Hipoacusia','Ansiedad / salud mental','Desfase curricular significativo','Movilidad reducida','Sin necesidades específicas'].map(n=>`<div class="ast-chip" onclick="astToggleChip(this,'astNecesidades')">${n}</div>`).join('')}
+      </div>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astAlumnadoTexto">Información adicional <span>— puedes pegar texto de tu DIAC, informe de orientación o programación</span></label>
+      <textarea class="ast-textarea" id="astAlumnadoTexto" style="min-height:130px" placeholder="Ej: Hay 3 alumnos con adaptación curricular no significativa en Matemáticas. Dos alumnas recién llegadas de Marruecos con nivel básico de castellano. Un alumno con TDAH combinado con medidas ordinarias de atención…"></textarea>
+    </div>`;
+
+  // Step 2: Contexto
+  document.getElementById('astBody2').innerHTML = `
+    <div class="two-col" style="gap:16px">
+      <div class="ast-field">
+        <label class="ast-label" for="astZona">Zona o localidad del centro</label>
+        <input class="ast-input" id="astZona" type="text" placeholder="Ej: Almería capital, El Ejido, zona rural de Alpujarra…">
+      </div>
+      <div class="ast-field">
+        <label class="ast-label" for="astEntorno">Tipo de entorno</label>
+        <select class="ast-select" id="astEntorno">
+          <option value="">— Selecciona —</option>
+          <option>Urbano</option><option>Periurbano</option>
+          <option>Rural</option><option>Zona turística</option>
+          <option>Zona agrícola / invernaderos</option><option>Costa</option>
+        </select>
+      </div>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astIntereses">Intereses y referentes del alumnado <span>— cuanto más específico, más motivador será el prompt</span></label>
+      <textarea class="ast-textarea" id="astIntereses" placeholder="Ej: Al grupo le interesan mucho los videojuegos, el fútbol y la música urbana. Hay bastante conexión con la cultura de origen norteafricano. Varios alumnos trabajan o tienen familiares en la agricultura intensiva. Les motivan los retos y la competición sana…"></textarea>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astContextoExtra">Contexto socioeconómico u otras observaciones <span>— opcional</span></label>
+      <textarea class="ast-textarea" id="astContextoExtra" style="min-height:80px" placeholder="Ej: Centro con alta diversidad cultural. Algunos alumnos tienen acceso limitado a dispositivos en casa. El IES está en zona con alto índice de absentismo estacional por campaña agrícola…"></textarea>
+    </div>`;
+
+  // Step 3: Currículo
+  document.getElementById('astBody3').innerHTML = `
+    <div class="aviso aviso-blue mb-16"><div class="aviso-icon">📎</div><div style="font-size:.84rem">Puedes pegar directamente el texto del <strong>Decreto 102/2023</strong> de Andalucía o de tu programación didáctica. Cuantos más elementos incluyas, más alineado estará el prompt con el currículo oficial.</div></div>
+    <div class="ast-field">
+      <label class="ast-label" for="astCompetencias">Competencias específicas <span>— puedes pegar el texto completo</span></label>
+      <textarea class="ast-textarea" id="astCompetencias" placeholder="Ej: CE.BG.1. Interpretar y analizar información en formato diverso sobre hechos y fenómenos biológicos y geológicos…"></textarea>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astCriterios">Criterios de evaluación</label>
+      <textarea class="ast-textarea" id="astCriterios" placeholder="Ej: 1.1. Reconocer y clasificar seres vivos a partir de sus características morfológicas y fisiológicas…"></textarea>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astSaberes">Saberes básicos / contenidos</label>
+      <textarea class="ast-textarea" id="astSaberes" placeholder="Ej: La célula como unidad de vida. Tipos celulares: célula procariota y eucariota. Organelos y su función. División celular: mitosis y meiosis…"></textarea>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astObjetivos">Objetivo de aprendizaje de la actividad <span>— qué debe saber o poder hacer el alumnado al terminar</span></label>
+      <input class="ast-input" id="astObjetivos" type="text" placeholder="Ej: El alumnado será capaz de explicar el proceso de la fotosíntesis y relacionarlo con la alimentación de los ecosistemas">
+    </div>`;
+
+  // Step 4: Tarea
+  document.getElementById('astBody4').innerHTML = `
+    <div class="ast-field">
+      <label class="ast-label">Selecciona el tipo de tarea que quieres diseñar <span>— puedes elegir más de uno</span></label>
+      <div id="astTareaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px">
+        ${astRenderTareas()}
+      </div>
+    </div>
+    <div class="ast-field" id="astTareaExtra" style="display:none">
+      <label class="ast-label" for="astTareaDetalle">Detalle adicional sobre la tarea <span>— opcional pero mejora mucho el resultado</span></label>
+      <textarea class="ast-textarea" id="astTareaDetalle" placeholder="Ej: Quiero una exposición oral con Flip, grupos de 3 personas, evaluada con rúbrica, que dure una sesión de 50 minutos…"></textarea>
+    </div>`;
+
+  // Step 5: Bloom
+  document.getElementById('astBody5').innerHTML = `
+    <div class="ast-field">
+      <label class="ast-label">¿Quieres aplicar la Taxonomía de Bloom para diseñar actividades multinivel?</label>
+      <div class="ast-chips" id="astUsarBloom">
+        <div class="ast-chip" onclick="astSetBloom(true,this)">✅ Sí, quiero actividades multinivel</div>
+        <div class="ast-chip" onclick="astSetBloom(false,this)">➡️ No, diseño una sola tarea para todo el grupo</div>
+      </div>
+    </div>
+
+    <div id="astBloomOptions" style="display:none">
+      <div class="aviso aviso-blue mb-16">
+        <div class="aviso-icon">💡</div>
+        <div style="font-size:.84rem"><strong>Recomendación:</strong> En cada sesión es más efectivo trabajar <strong>una sola dimensión del conocimiento</strong> (Hechos, Conceptos, Procesos o Procedimientos) aunque en distintos niveles de Bloom. Así el alumnado puede profundizar sin dispersarse.</div>
+      </div>
+      <div class="ast-field">
+        <label class="ast-label">1. Selecciona la dimensión del conocimiento de esta sesión <span>— elige solo una</span></label>
+        <div class="ast-dim-grid" id="astDimGrid">
+          ${AST_DIMS.map(d=>`
+            <div class="ast-dim-cell" id="astDim_${d.id}" onclick="astToggleDim('${d.id}',this)">
+              <h5>${d.label}</h5>
+              <p>${d.desc}</p>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="ast-field">
+        <label class="ast-label">2. Selecciona los niveles de Bloom que quieres activar en esta sesión <span>— puedes elegir varios</span></label>
+        <div class="ast-bloom-grid" id="astBloomGrid">
+          ${AST_BLOOM_LEVELS.map(b=>`
+            <div class="ast-bloom-cell ${b.cls}" id="astBloom_${b.n}" onclick="astToggleBloom(${b.n},this)">
+              <h5>${b.n}. ${b.label}</h5>
+              <p>${b.verbs}</p>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  // Step 6: Extras
+  document.getElementById('astBody6').innerHTML = `
+    <div class="ast-field">
+      <label class="ast-label" for="astHerramientas">Herramientas digitales disponibles en tu aula <span>— opcional</span></label>
+      <input class="ast-input" id="astHerramientas" type="text" placeholder="Ej: Chromebooks individuales, pizarra digital, Moodle Centros, acceso a WiFi estable…">
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astTiempo">Tiempo disponible para la actividad</label>
+      <input class="ast-input" id="astTiempo" type="text" placeholder="Ej: 1 sesión de 50 minutos, 3 sesiones de 55 minutos…" style="max-width:340px">
+    </div>
+    <div class="ast-field">
+      <label class="ast-label" for="astNotas">Cualquier otra indicación que quieras incluir <span>— restricciones, estilo, idioma, formato de entrega…</span></label>
+      <textarea class="ast-textarea" id="astNotas" style="min-height:90px" placeholder="Ej: Quiero que el prompt incluya ejemplos contextualizados en Almería. Necesito que la actividad se pueda hacer sin dispositivo. El producto final debe ser evaluable con rúbrica. Que las instrucciones sean en un lenguaje claro y accesible…"></textarea>
+    </div>
+    <div class="ast-field">
+      <label class="ast-label">Tono preferido del prompt</label>
+      <div class="ast-chips" id="astTono">
+        ${['Práctico y directo','Muy detallado y estructurado','Con ejemplos incluidos','Breve y esquemático'].map(t=>`<div class="ast-chip" onclick="astSingleChip(this,'astTono')">${t}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ── NAVIGATION ───────────────────────────────────────────── */
+function astGo(idx) {
+  astSaveStep(astState.current);
+  astState.current = idx;
+  document.querySelectorAll('.ast-panel').forEach((p,i) => {
+    p.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.ast-step-dot').forEach((d,i) => {
+    const step = d.closest('.ast-step');
+    step.classList.toggle('done',   i < idx);
+    step.classList.toggle('active', i === idx);
+    if (i < idx) d.textContent = '✓';
+    else d.textContent = i + 1;
+  });
+  document.querySelectorAll('.ast-step-line').forEach((l,i) => {
+    l.classList.toggle('done', i < idx);
+  });
+  document.getElementById('astResult').classList.remove('show');
+}
+
+function astNext(idx) {
+  astSaveStep(idx);
+  astGo(idx + 1);
+}
+
+/* ── SAVE STEP DATA ───────────────────────────────────────── */
+function astSaveStep(idx) {
+  const s = AST_STEPS[idx];
+  if (s.id === 'grupo') {
+    astState.grupo.curso       = (document.getElementById('astCurso')?.value      || '').trim();
+    astState.grupo.materia     = (document.getElementById('astMateria')?.value    || '').trim();
+    astState.grupo.num         = (document.getElementById('astNum')?.value        || '').trim();
+    astState.grupo.descripcion = (document.getElementById('astGrupoDesc')?.value  || '').trim();
+  }
+  if (s.id === 'alumnado') {
+    const chips = [...document.querySelectorAll('#astNecesidades .ast-chip.on')].map(c=>c.textContent);
+    astState.alumnado.necesidades = chips.join(', ');
+    astState.alumnado.texto       = (document.getElementById('astAlumnadoTexto')?.value || '').trim();
+  }
+  if (s.id === 'contexto') {
+    astState.contexto.zona     = (document.getElementById('astZona')?.value          || '').trim();
+    astState.contexto.entorno  = (document.getElementById('astEntorno')?.value       || '').trim();
+    astState.contexto.intereses= (document.getElementById('astIntereses')?.value     || '').trim();
+    astState.contexto.extra    = (document.getElementById('astContextoExtra')?.value || '').trim();
+  }
+  if (s.id === 'curriculo') {
+    astState.curriculo.competencias = (document.getElementById('astCompetencias')?.value || '').trim();
+    astState.curriculo.criterios    = (document.getElementById('astCriterios')?.value    || '').trim();
+    astState.curriculo.saberes      = (document.getElementById('astSaberes')?.value      || '').trim();
+    astState.curriculo.objetivos    = (document.getElementById('astObjetivos')?.value    || '').trim();
+  }
+  if (s.id === 'formato') {
+    astState.formato.herramientas = (document.getElementById('astHerramientas')?.value || '').trim();
+    astState.formato.tiempo       = (document.getElementById('astTiempo')?.value       || '').trim();
+    astState.formato.notas        = (document.getElementById('astNotas')?.value        || '').trim();
+    const tono = document.querySelector('#astTono .ast-chip.on');
+    astState.formato.tono = tono ? tono.textContent : '';
+  }
+}
+
+/* ── CHIP TOGGLES ─────────────────────────────────────────── */
+function astToggleChip(el, groupId) {
+  el.classList.toggle('on');
+}
+function astSingleChip(el, groupId) {
+  document.querySelectorAll(`#${groupId} .ast-chip`).forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+function astRenderTareas() {
+  const cats = [
+    { id:'plan', label:'📅 Planificación y diseño' },
+    { id:'eval', label:'📊 Evaluación' },
+    { id:'div',  label:'♿ Diversidad e inclusión' },
+    { id:'dig',  label:'💻 Recursos digitales' },
+    { id:'crea', label:'🎨 Creatividad y producción' },
+  ];
+  let html = '';
+  cats.forEach(c => {
+    const items = AST_TAREAS.filter(t => t.cat === c.id);
+    html += `<div style="grid-column:1/-1;margin-top:10px;margin-bottom:2px">
+      <span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted)">${c.label}</span>
+    </div>`;
+    items.forEach(t => {
+      html += `<div class="ast-tarea-cell" id="astTarea_${t.id}" onclick="astToggleTarea('${t.id}',this)"
+        style="border:2px solid var(--border-md);border-radius:var(--r);padding:11px 13px;cursor:pointer;transition:all .18s;background:var(--bg-card)">
+        <h5 style="font-size:.8rem;margin-bottom:2px;display:flex;align-items:center;gap:5px">
+          <span>${t.emoji}</span>${t.label}
+        </h5>
+        <p style="font-size:.7rem;color:var(--ink-muted);max-width:none;line-height:1.4">${t.desc}</p>
+      </div>`;
+    });
+  });
+  return html;
+}
+
+function astToggleTarea(id, el) {
+  el.classList.toggle('on');
+  const idx = astState.tarea.tipos.indexOf(id);
+  if (idx === -1) astState.tarea.tipos.push(id);
+  else astState.tarea.tipos.splice(idx, 1);
+  document.getElementById('astTareaExtra').style.display = astState.tarea.tipos.length > 0 ? 'block' : 'none';
+}
+function astSetBloom(val, el) {
+  document.querySelectorAll('#astUsarBloom .ast-chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  astState.bloom.usarBloom = val;
+  document.getElementById('astBloomOptions').style.display = val ? 'block' : 'none';
+}
+function astToggleBloom(n, el) {
+  el.classList.toggle('on');
+  const idx = astState.bloom.niveles.indexOf(n);
+  if (idx === -1) astState.bloom.niveles.push(n);
+  else astState.bloom.niveles.splice(idx, 1);
+}
+function astToggleDim(id, el) {
+  document.querySelectorAll('#astDimGrid .ast-dim-cell').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  astState.bloom.dimension = id;
+}
+
+/* ── GENERATE PROMPT ──────────────────────────────────────── */
+function astGenerate() {
+  astSaveStep(astState.current);
+
+  const g  = astState.grupo;
+  const al = astState.alumnado;
+  const co = astState.contexto;
+  const cu = astState.curriculo;
+  const ta = astState.tarea;
+  const bl = astState.bloom;
+  const fo = astState.formato;
+
+  const tareaLabels = ta.tipos.map(id => {
+    const t = AST_TAREAS.find(x=>x.id===id);
+    return t ? t.label : id;
+  }).join(', ');
+
+  const bloomNivelesLabels = bl.niveles.sort().map(n => {
+    const b = AST_BLOOM_LEVELS.find(x=>x.n===n);
+    return b ? `Nivel ${b.n} – ${b.label}` : '';
+  }).join(', ');
+
+  const dimLabel = AST_DIMS.find(d=>d.id===bl.dimension)?.label || '';
+
+  const tareaDetalle = (document.getElementById('astTareaDetalle')?.value || '').trim();
+
+  let prompt = `Eres un experto ingeniero de prompts y tu objetivo es devolver un prompt que cumpla las siguientes características de forma detallada y optimizada. El prompt resultante debe ir dirigido a un modelo de IA (ChatGPT, Claude o Gemini) y debe permitir a un docente obtener el recurso educativo más ajustado posible a su contexto real de aula.
+
+Para construir el prompt final, ten en cuenta toda la información contextual que se proporciona a continuación. El prompt que generes debe:
+- Comenzar con una instrucción de rol clara y experta (diseño instruccional, DUA 3.0, Taxonomía de Bloom, currículo andaluz LOMLOE/Decreto 102/2023)
+- Estructurar la solicitud en secciones bien definidas
+- Incluir todos los detalles del contexto del grupo, la diversidad del alumnado y el entorno
+- Especificar con precisión el tipo de tarea, el formato de entrega y los criterios de calidad esperados
+- Pedir ejemplos contextualizados en el entorno real del alumnado
+- Incluir instrucciones sobre cómo aplicar el Marco DUA 3.0 cuando proceda
+- Terminar con una indicación de formato de respuesta (estructura, extensión, tono)
+
+---
+INFORMACIÓN DEL DOCENTE Y SU CONTEXTO:
+\n`;
+
+  // === CONTEXTO DEL GRUPO ===
+  prompt += `## CONTEXTO DEL GRUPO\n`;
+  if (g.curso)       prompt += `- Curso y etapa: ${g.curso}\n`;
+  if (g.materia)     prompt += `- Materia: ${g.materia}\n`;
+  if (g.num)         prompt += `- Número de alumnos/as: ${g.num}\n`;
+  if (g.descripcion) prompt += `- Descripción del grupo: ${g.descripcion}\n`;
+
+  // === DIVERSIDAD Y NECESIDADES ===
+  if (al.necesidades || al.texto) {
+    prompt += `\n## CARACTERÍSTICAS DEL ALUMNADO\n`;
+    if (al.necesidades) prompt += `- Necesidades específicas presentes: ${al.necesidades}\n`;
+    if (al.texto)       prompt += `- Información adicional:\n${al.texto}\n`;
+  }
+
+  // === CONTEXTO Y ENTORNO ===
+  if (co.zona || co.entorno || co.intereses || co.extra) {
+    prompt += `\n## CONTEXTO E INTERESES\n`;
+    if (co.zona)      prompt += `- Localidad / zona del centro: ${co.zona}\n`;
+    if (co.entorno)   prompt += `- Tipo de entorno: ${co.entorno}\n`;
+    if (co.intereses) prompt += `- Intereses y referentes del alumnado: ${co.intereses}\n`;
+    if (co.extra)     prompt += `- Contexto socioeconómico: ${co.extra}\n`;
+  }
+
+  // === CURRÍCULO ===
+  const hasCurr = cu.competencias || cu.criterios || cu.saberes || cu.objetivos;
+  if (hasCurr) {
+    prompt += `\n## ELEMENTOS CURRICULARES (Decreto 102/2023 Andalucía)\n`;
+    if (cu.competencias) prompt += `- Competencias específicas:\n${cu.competencias}\n`;
+    if (cu.criterios)    prompt += `- Criterios de evaluación:\n${cu.criterios}\n`;
+    if (cu.saberes)      prompt += `- Saberes básicos:\n${cu.saberes}\n`;
+    if (cu.objetivos)    prompt += `- Objetivo de aprendizaje de la actividad: ${cu.objetivos}\n`;
+  }
+
+  // === TIPO DE TAREA ===
+  prompt += `\n## TAREA QUE QUIERO DISEÑAR\n`;
+  if (tareaLabels)  prompt += `- Tipo/s de tarea: ${tareaLabels}\n`;
+  if (tareaDetalle) prompt += `- Detalle adicional sobre la tarea: ${tareaDetalle}\n`;
+
+  // === BLOOM Y MULTINIVEL ===
+  if (bl.usarBloom === true) {
+    prompt += `\n## DISEÑO MULTINIVEL CON TAXONOMÍA DE BLOOM\n`;
+    prompt += `Quiero que la actividad tenga versiones para distintos niveles cognitivos de Bloom.\n`;
+    if (dimLabel)          prompt += `- Dimensión del conocimiento de esta sesión: ${dimLabel}\n`;
+    if (bloomNivelesLabels)prompt += `- Niveles de Bloom a activar: ${bloomNivelesLabels}\n`;
+    prompt += `\nIMPORTANTE: mantén la misma dimensión del conocimiento (${dimLabel || 'la seleccionada'}) en todos los niveles. Cada versión debe ser una tarea diferente que trabaje el mismo contenido con distinta demanda cognitiva. Incluye verbos de acción propios de cada nivel.\n`;
+  } else if (bl.usarBloom === false) {
+    prompt += `\n## DISEÑO DE TAREA ÚNICA (sin multinivel)\n`;
+    prompt += `Quiero una sola actividad para todo el grupo, sin diferenciar por niveles de Bloom.\n`;
+  }
+
+  // === FORMATO Y EXTRAS ===
+  const hasFormato = fo.herramientas || fo.tiempo || fo.notas || fo.tono;
+  if (hasFormato) {
+    prompt += `\n## CONDICIONES Y AJUSTES\n`;
+    if (fo.herramientas) prompt += `- Herramientas digitales disponibles: ${fo.herramientas}\n`;
+    if (fo.tiempo)       prompt += `- Tiempo disponible: ${fo.tiempo}\n`;
+    if (fo.tono)         prompt += `- Tono y formato preferido: ${fo.tono}\n`;
+    if (fo.notas)        prompt += `- Indicaciones adicionales:\n${fo.notas}\n`;
+  }
+
+  // === INSTRUCCIONES FINALES AL MODELO ===
+  prompt += `\n## LO QUE NECESITO QUE HAGAS\n`;
+
+  if (ta.tipos.includes('explicacion')) {
+    prompt += `1. Crea el contenido en tres versiones: básica (con andamiaje y lenguaje sencillo), estándar y de ampliación (mayor profundidad). Cada versión debe incluir la explicación + un ejemplo concreto.\n`;
+  }
+  if (ta.tipos.includes('rubrica')) {
+    prompt += `1. Diseña una rúbrica de evaluación con 4 niveles de logro (Insuficiente / Suficiente / Notable / Sobresaliente) y 4-6 dimensiones evaluables. Los descriptores deben ser observables y concretos, no genéricos.\n`;
+  }
+  if (ta.tipos.includes('sa')) {
+    prompt += `1. Diseña una Situación de Aprendizaje completa con: título motivador, descripción del reto, fases con actividades, producto final evaluable y al menos un ajuste DUA en cada fase.\n`;
+  }
+  if (ta.tipos.includes('dua') || ta.tipos.includes('barreras')) {
+    prompt += `1. Analiza posibles barreras de acceso, comprensión, expresión y participación en la actividad. Para cada barrera, propón una adaptación concreta aplicando el Marco DUA 3.0 (múltiples formas de representación, acción/expresión y participación).\n`;
+  }
+  if (ta.tipos.includes('feedback')) {
+    prompt += `1. Redacta un modelo de retroalimentación escrita formativa: empieza reconociendo algo positivo concreto, identifica con precisión qué mejorar y propone un paso accionable para la siguiente entrega.\n`;
+  }
+  if (ta.tipos.includes('multinivel') || bl.usarBloom) {
+    prompt += `1. Para cada nivel de Bloom seleccionado, diseña una actividad diferente que trabaje el mismo contenido. Incluye: nombre de la actividad, instrucción clara para el alumnado, tiempo estimado y herramienta digital sugerida.\n`;
+  }
+  if (ta.tipos.includes('atal')) {
+    prompt += `1. Crea materiales de acogida curricular: glosario bilingüe con los términos clave, ficha con soporte visual, actividades con pictogramas e indicaciones para el docente.\n`;
+  }
+  if (ta.tipos.includes('tdah')) {
+    prompt += `1. Adapta la actividad para alumnado con TDAH: divide en pasos cortos numerados, incluye pausa activa, señala claramente qué es obligatorio y qué es opcional, y propone un andamiaje visual.\n`;
+  }
+  if (ta.tipos.includes('instrucciones')) {
+    prompt += `1. Reescribe las instrucciones de la actividad en formato accesible: frases cortas, verbos concretos, una acción por paso, tiempo indicado y un ejemplo del resultado esperado.\n`;
+  }
+  if (ta.tipos.includes('formativa')) {
+    prompt += `1. Diseña 5 preguntas de evaluación formativa: 2 para inicio de clase, 2 durante la explicación y 1 exit ticket final. Indica qué error o malentendido frecuente detecta cada una.\n`;
+  }
+  if (ta.tipos.includes('coevaluacion')) {
+    prompt += `1. Diseña un proceso de coevaluación entre iguales: instrucciones para el alumnado, formulario con criterios observables, escala 1-4 con descriptores y espacio de feedback escrito constructivo.\n`;
+  }
+  if (ta.tipos.includes('proyecto')) {
+    prompt += `1. Diseña un proyecto interdisciplinar con: título, descripción del reto, aportación de cada materia, fases con temporalización, producto final y criterios de evaluación.\n`;
+  }
+  if (ta.tipos.includes('secuencia')) {
+    prompt += `1. Diseña una secuencia didáctica de ${fo.tiempo || 'las sesiones indicadas'}: para cada sesión incluye objetivo, actividad principal, herramienta digital, evaluación formativa integrada y ajuste DUA.\n`;
+  }
+  if (ta.tipos.includes('refuerzo')) {
+    prompt += `1. Diseña 3 actividades de refuerzo (con más andamiaje) y 3 de ampliación (mayor profundidad). Cada actividad debe incluir instrucción clara, tiempo estimado y recurso sugerido.\n`;
+  }
+
+  // Instrucción general si no se ha seleccionado nada específico
+  if (ta.tipos.includes('web')) {
+    prompt += `1. Crea una página web educativa autocontenida en un único archivo HTML que incluya CSS y JavaScript integrados. Debe explicar el contenido de forma interactiva y visual, con al menos un elemento interactivo (quiz, animación, simulación, cronología, mapa conceptual clicable o similar). El código debe ser limpio, comentado y funcionar sin conexión a internet ni dependencias externas salvo CDN de fuentes o librerías básicas.\n`;
+  }
+  if (ta.tipos.includes('presentacion')) {
+    prompt += `1. Diseña el guión completo de una presentación interactiva (estructura de diapositivas, contenido de cada slide, elementos interactivos sugeridos, notas del presentador). Incluye slide de activación inicial, desarrollo con al menos una actividad participativa y slide de evaluación/cierre.\n`;
+  }
+  if (ta.tipos.includes('video_script')) {
+    prompt += `1. Escribe el guión completo de un vídeo educativo de 5-8 minutos: introducción que engancha, desarrollo estructurado en secciones, ejemplos concretos, preguntas de reflexión intercaladas y cierre con síntesis. Indica el tiempo estimado de cada parte.\n`;
+  }
+  if (ta.tipos.includes('kahoot_quiz')) {
+    prompt += `1. Genera un banco de 15 preguntas tipo test sobre el contenido, con 4 opciones cada una (solo una correcta), indicando la respuesta correcta y una breve explicación de por qué es correcta y por qué las demás son incorrectas. Varía el nivel cognitivo de las preguntas (recordar, comprender, aplicar).\n`;
+  }
+  if (ta.tipos.includes('infografia')) {
+    prompt += `1. Diseña el contenido y estructura visual de una infografía educativa: título impactante, 5-7 bloques de información jerarquizados, datos o cifras clave, código de colores sugerido y texto para cada sección (máximo 20 palabras por bloque).\n`;
+  }
+  if (ta.tipos.includes('podcast_script')) {
+    prompt += `1. Escribe el guión de un podcast educativo de 8-12 minutos que el alumnado pueda grabar: presentación, 3-4 bloques temáticos con transiciones naturales, al menos una sección de debate o reflexión entre locutores y cierre con conclusión y pregunta abierta al oyente.\n`;
+  }
+  if (ta.tipos.includes('debate')) {
+    prompt += `1. Diseña una actividad de debate argumentado: posiciones defendibles, asignación de roles, banco de argumentos iniciales para cada posición, normas de intervención, criterios de evaluación de la argumentación y dinámica de cierre y síntesis.\n`;
+  }
+  if (ta.tipos.includes('juego')) {
+    prompt += `1. Diseña una actividad gamificada (escape room, trivial, misión o reto): narrativa o contexto del juego, mecánica principal, 5-8 retos o pruebas con solución, instrucciones para el docente y criterios de evaluación del aprendizaje implícito.\n`;
+  }
+  if (ta.tipos.includes('taller')) {
+    prompt += `1. Diseña un taller práctico o sesión de laboratorio: objetivo de la actividad, materiales necesarios, fases paso a paso, preguntas guía para el alumnado durante el proceso y rúbrica de observación para el docente.\n`;
+  }
+  if (ta.tipos.includes('secuencia_bloom')) {
+    prompt += `1. Diseña una secuencia de actividades que progrese por los niveles de Bloom a lo largo de la unidad: comienza con actividades de Recordar/Comprender y escala hacia Analizar/Evaluar/Crear. Para cada nivel: actividad, herramienta sugerida y evaluación formativa integrada.\n`;
+  }
+  if (ta.tipos.length === 0 && !bl.usarBloom) {
+    prompt += `1. Diseña el recurso educativo más adecuado para el contexto descrito, aplicando el Marco DUA 3.0 (múltiples formas de representación, acción/expresión y participación) e incluyendo instrucciones claras y criterios de evaluación explícitos.\n`;
+  }
+
+  prompt += `\n---\nFORMATO DE RESPUESTA ESPERADO:`;
+  if (fo.tono === 'Muy detallado y estructurado') {
+    prompt += `\nResponde con estructura clara usando encabezados, tablas cuando sea útil y descriptores concretos. Sin resúmenes genéricos.`;
+  } else if (fo.tono === 'Breve y esquemático') {
+    prompt += `\nResponde de forma esquemática usando listas y puntos. Prioriza la aplicabilidad inmediata sobre la explicación extensa.`;
+  } else if (fo.tono === 'Con ejemplos incluidos') {
+    prompt += `\nIncluye siempre ejemplos concretos y contextualizados en el entorno del alumnado descrito. Los ejemplos deben ser directamente usables en el aula.`;
+  } else {
+    prompt += `\nResponde de forma práctica y directa. Cada elemento generado debe ser aplicable en el aula sin necesidad de adaptación adicional.`;
+  }
+  prompt += `\nContextualiza todos los ejemplos en el entorno real del alumnado${co.zona ? ` (${co.zona}${co.entorno ? ', ' + co.entorno : ''})` : ''}. Usa lenguaje claro y accesible adaptado al nivel docente, no al alumnado.`;
+
+  // Show result
+  document.getElementById('astPromptOut').value = prompt;
+  const result = document.getElementById('astResult');
+  result.classList.add('show');
+  setTimeout(() => result.scrollIntoView({behavior:'smooth', block:'start'}), 100);
+}
+
+/* ── COPY & RESET ─────────────────────────────────────────── */
+function astCopyPrompt(btn) {
+  const text = document.getElementById('astPromptOut').value;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copiar'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+function astReset() {
+  astState = {
+    current:0,
+    grupo:{curso:'',materia:'',num:'',descripcion:''},
+    alumnado:{diversidad:'',necesidades:'',texto:''},
+    contexto:{entorno:'',intereses:'',zona:'',extra:''},
+    curriculo:{competencias:'',criterios:'',saberes:'',objetivos:''},
+    tarea:{tipos:[]},
+    bloom:{usarBloom:null,niveles:[],dimension:''},
+    formato:{herramientas:'',tiempo:'',notas:'',tono:''}
+  };
+  astBuild();
+  document.getElementById('astResult').classList.remove('show');
+}
+
 // Escape HTML helper
+
 function escH(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
@@ -3345,6 +4075,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderBloomPrompts();
   renderBloomSummary();
   initChecklist();
+  astBuild();
 });
 </script>
 </body>
