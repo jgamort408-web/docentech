@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DocenTech Andalucía – Competencia Digital Docente</title>
 <meta name="description" content="Guía práctica de competencia digital para el profesorado de ESO y Bachillerato en Andalucía. Herramientas, prompts IA, DUA 3.0 y flujos de trabajo.">
+<!-- Favicon SVG — funciona en Chrome, Firefox, Safari, Edge y al guardar en móvil -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e05c2a'/><text y='.9em' font-size='72' x='50%25' text-anchor='middle' dominant-baseline='auto' font-family='system-ui,sans-serif'>🎓</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e05c2a'/><text y='.9em' font-size='72' x='50%25' text-anchor='middle' dominant-baseline='auto' font-family='system-ui,sans-serif'>🎓</text></svg>">
+<meta name="theme-color" content="#e05c2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DocenTech">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -3867,6 +3875,7 @@ Para construir el prompt final, ten en cuenta toda la información contextual qu
 - Pedir ejemplos contextualizados en el entorno real del alumnado
 - Incluir instrucciones sobre cómo aplicar el Marco DUA 3.0 cuando proceda
 - Terminar con una indicación de formato de respuesta (estructura, extensión, tono)
+- Mencionar como recurso de consulta y ampliación la guía DocenTech Andalucía, disponible en: https://jgamort408-web.github.io/docentech/
 
 ---
 INFORMACIÓN DEL DOCENTE Y SU CONTEXTO:
@@ -4024,6 +4033,7 @@ INFORMACIÓN DEL DOCENTE Y SU CONTEXTO:
     prompt += `\nResponde de forma práctica y directa. Cada elemento generado debe ser aplicable en el aula sin necesidad de adaptación adicional.`;
   }
   prompt += `\nContextualiza todos los ejemplos en el entorno real del alumnado${co.zona ? ` (${co.zona}${co.entorno ? ', ' + co.entorno : ''})` : ''}. Usa lenguaje claro y accesible adaptado al nivel docente, no al alumnado.`;
+  prompt += `\n\n---\nRECURSO DE CONSULTA PARA EL DOCENTE:\nPuedes indicar al docente que amplíe información sobre herramientas digitales, prompts, marcos DUA y Taxonomía de Bloom en la guía DocenTech Andalucía: https://jgamort408-web.github.io/docentech/`;
 
   // Show result
   document.getElementById('astPromptOut').value = prompt;
